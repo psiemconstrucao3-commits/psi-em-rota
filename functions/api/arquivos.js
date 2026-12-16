@@ -13,7 +13,7 @@ export async function onRequest({request,env}) {
  }
  if(request.method!=='GET')return reply({erro:'Método inválido'},405);
  const key=url.searchParams.get('key');if(!/^[a-f0-9-]{36}$/.test(key||''))return reply({erro:'Arquivo não encontrado'},404);
- if(!admin){const row=await env.DB.prepare("SELECT id FROM conteudos WHERE status='publicado' AND (json_extract(dados,'$.arquivo.key')=? OR json_extract(dados,'$.capa.key')=?) LIMIT 1").bind(key,key).first();if(!row)return reply({erro:'Arquivo não encontrado'},404);}
+ if(!admin){const row=await env.DB.prepare("SELECT id FROM conteudos WHERE status='publicado' AND COALESCE(json_extract(dados,'$.acesso'),'gratis')='gratis' AND (json_extract(dados,'$.arquivo.key')=? OR json_extract(dados,'$.capa.key')=?) LIMIT 1").bind(key,key).first();if(!row)return reply({erro:'Arquivo não encontrado'},404);}
  const obj=await env.MATERIAIS.get(key);if(!obj)return reply({erro:'Arquivo não encontrado'},404);
  const type=obj.httpMetadata?.contentType; if(!['application/pdf','image/png','image/jpeg','image/webp'].includes(type))return reply({erro:'Formato inválido'},415);
  return new Response(obj.body,{headers:{'Content-Type':type,'Content-Disposition':(url.searchParams.has('download')?'attachment':'inline')+'; filename="material.'+({'application/pdf':'pdf','image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[type])+'"','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"}});
