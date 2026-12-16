@@ -1,6 +1,6 @@
 export async function onRequest({request,env}) {
  const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
- if(!env.ADMIN_PASSWORD || request.headers.get('Authorization')!=='Bearer '+env.ADMIN_PASSWORD)return reply({erro:'Acesso negado'},401);
+ if(!env.ADMIN_PASSWORD || request.headers.get('Authorization')!=='Bearer '+encodeURIComponent(env.ADMIN_PASSWORD))return reply({erro:'Acesso negado'},401);
  try {
  await env.DB.prepare('CREATE TABLE IF NOT EXISTS academico (id INTEGER PRIMARY KEY AUTOINCREMENT, tipo TEXT NOT NULL, semestre TEXT NOT NULL, disciplina TEXT NOT NULL, titulo TEXT NOT NULL, texto TEXT NOT NULL, prazo TEXT NOT NULL, estado TEXT NOT NULL)').run();
  if(request.method==='GET')return reply((await env.DB.prepare('SELECT * FROM academico ORDER BY id DESC').all()).results);

@@ -1,0 +1,5 @@
+Psi em Rota — atualização consolidada experimental
+Substitua os arquivos mantendo as pastas. Preserve DB, MATERIAIS e ADMIN_PASSWORD.
+Inclui configurações e links da 5.1, simulados com questões cadastráveis, revisão, tempo decorrido, links complementares, Markdown simples, exportação JSON e bloqueio de materiais premium/privados no servidor. Premium fica oculto do público; não há checkout ou conta de comprador. Backup não inclui arquivos R2. Não é a totalidade do escopo 6.0. Testar no Cloudflare antes de inserir dados privados ou vender. Não houve teste de integração real. Não apague o banco existente.
+
+V7: percurso local por disciplina, capítulo e tema; progresso salvo no navegador. PDF até 95 MB decimais, imagem até 10 MB, envio em fluxo com progresso. Não inclui contas, sincronização, pagamentos, importação de backup ou envio acima de 95 MB. Testar na branch teste-v6 antes de promover. Não alterar DB/MATERIAIS/ADMIN_PASSWORD. Dados existentes permanecem no ambiente atual. Antes de migrar, exportar JSON e copiar objetos R2; não apagar ambiente de testes. 
