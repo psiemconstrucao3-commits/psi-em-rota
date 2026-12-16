@@ -2,7 +2,7 @@ const defaults={nome:'Psi em Rota',frase:'A vida, pétala por pétala.',chamada:
 const validUrl=s=>{try{return ['https:','http:'].includes(new URL(s).protocol)}catch{return false}};
 export async function onRequest({request,env}){
  const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
- const url=new URL(request.url),admin=!!env.ADMIN_PASSWORD&&request.headers.get('Authorization')==='Bearer '+env.ADMIN_PASSWORD,all=url.searchParams.has('admin');
+ const url=new URL(request.url),admin=!!env.ADMIN_PASSWORD&&request.headers.get('Authorization')==='Bearer '+encodeURIComponent(env.ADMIN_PASSWORD),all=url.searchParams.has('admin');
  if((all||request.method!=='GET')&&!admin)return reply({erro:'Acesso negado'},401);
  try{
  await env.DB.prepare('CREATE TABLE IF NOT EXISTS portal_config (id INTEGER PRIMARY KEY, dados TEXT NOT NULL)').run();

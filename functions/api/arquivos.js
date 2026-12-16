@@ -1,5 +1,5 @@
 export async function onRequest({request,env}) {
- const url=new URL(request.url), admin=!!env.ADMIN_PASSWORD && request.headers.get('Authorization')==='Bearer '+env.ADMIN_PASSWORD;
+ const url=new URL(request.url), admin=!!env.ADMIN_PASSWORD && request.headers.get('Authorization')==='Bearer '+encodeURIComponent(env.ADMIN_PASSWORD);
  const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
  try {
  if(request.method==='POST'){

@@ -1,7 +1,11 @@
 export async function onRequest({request,env}) {
  const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
  try {
- const admin=!!env.ADMIN_PASSWORD && request.headers.get('Authorization')==='Bearer '+env.ADMIN_PASSWORD;
+ const admin=!!env.ADMIN_PASSWORD && request.headers.get('Authorization')==='Bearer '+encodeURIComponent(env.ADMIN_PASSWORD);
+ if(request.method==='GET' && new URL(request.url).searchParams.has('admin') && !admin)return reply({erro:'Acesso negado'},401);
+ if(request.method!=='GET' && !admin)return reply({erro:'Acesso negado'},401);
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS disciplinas (id INTEGER PRIMARY KEY AUTOINCREMENT,nome TEXT NOT NULL UNIQUE)').run();
+ await env.DB.prepare("CREATE TABLE IF NOT EXISTS conteudos (id INTEGER PRIMARY KEY AUTOINCREMENT,disciplina_id INTEGER NOT NULL,tipo TEXT NOT NULL,titulo TEXT NOT NULL,dados TEXT NOT NULL DEFAULT '{}',status TEXT NOT NULL DEFAULT 'rascunho',criado_em TEXT DEFAULT CURRENT_TIMESTAMP,atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY (disciplina_id) REFERENCES disciplinas(id))").run();
  if(request.method==='GET') {const all=new URL(request.url).searchParams.has('admin'); if(all&&!admin)return reply({erro:'Acesso negado'},401); return reply((await env.DB.prepare('SELECT c.*, d.nome AS disciplina FROM conteudos c JOIN disciplinas d ON d.id=c.disciplina_id '+(all?'':"WHERE c.status='publicado' AND COALESCE(json_extract(c.dados,'$.acesso'),'gratis')='gratis'")+' ORDER BY c.id DESC').all()).results);}
  if(!admin)return reply({erro:'Acesso negado'},401);
  if(request.method==='DELETE'){const id=Number(new URL(request.url).searchParams.get('id'));if(!Number.isInteger(id)||id<1)return reply({erro:'ID inválido'},400);await env.DB.prepare('DELETE FROM conteudos WHERE id=?').bind(id).run();return reply({ok:true});}
